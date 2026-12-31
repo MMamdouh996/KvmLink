@@ -133,6 +133,23 @@ public class EndToEndTests
 {
     private const int Ctrl = 0xA2, Alt = 0xA4, F1 = 0x70, F2 = 0x71, F9 = 0x78, Home = 0x24, End = 0x23, Del = 0x2E;
 
+    [Theory]
+    [InlineData("localhost", true)]
+    [InlineData("no-such-pc.invalid", false)]
+    public async Task OnlyAllowedMasterNamesGetIn(string allowed, bool ok)
+    {
+        var cfg = new KvmConfig { Role = Role.Slave, Port = Net.FreePort(), SharedSecret = "end to end secret" };
+        cfg.Slave.AllowedMasters = allowed;
+        using var slave = new SlaveController(cfg, new FakeSink(), new FakeClip());
+        slave.Start();
+        using var link = new SlaveLink(new SlaveEntry { Name = "S", Host = "localhost", Port = cfg.Port }, new KvmConfig { SharedSecret = cfg.SharedSecret });
+        link.Start();
+        if (ok) { Rig.Until(() => link.IsConnected, "connected by name"); return; }
+        Rig.Until(() => link.LastError is not null, "refused");
+        await Task.Delay(4000); // one more attempt
+        Assert.False(link.IsConnected);
+    }
+
     [Fact]
     public void MouseAndKeyboardAreMirroredSeparately()
     {

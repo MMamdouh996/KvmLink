@@ -1,5 +1,5 @@
-using System.Net;
 using KvmLink.Core.Input;
+using KvmLink.Core.Net;
 
 namespace KvmLink.Core.Config;
 
@@ -19,7 +19,7 @@ public static class ConfigValidator
         else if (cfg.SharedSecret.Length < 16) Warn("The shared secret is short. 16 characters or more is safer, because anyone who has it can control this PC.");
         if (cfg.Clipboard.MaxMegabytes is < 1 or > ClipboardSettings.LimitMegabytes) Error($"The clipboard limit must be between 1 and {ClipboardSettings.LimitMegabytes} MB.");
         foreach (var a in SplitList(cfg.Slave.AllowedMasters))
-            if (!IPAddress.TryParse(a, out _)) Error($"Allowed masters: '{a}' is not an IP address.");
+            if (!AllowedPeers.IsValidEntry(a)) Error($"Allowed masters: '{a}' is not a host name or IP address.");
 
         var ms = cfg.Master;
         if (ms.EdgeSwitchDelayMs is < 0 or > 5000) Error("The edge switch delay must be between 0 and 5000 ms.");

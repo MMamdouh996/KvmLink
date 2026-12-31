@@ -21,7 +21,7 @@ internal sealed class SlaveController : IAgentRole
     private readonly IClipPort _clip;
     private readonly Injector _injector;
     private readonly CancellationTokenSource _cts = new();
-    private readonly HashSet<IPAddress> _allowed = new();
+    private readonly AllowedPeers _allowed;
     private readonly SemaphoreSlim _handshakes = new(8);
     private readonly ClipSender _clipSender = new();
     private readonly object _gate = new();
@@ -39,12 +39,7 @@ internal sealed class SlaveController : IAgentRole
     {
         _cfg = cfg;
         _clip = clip;
-        foreach (var a in ConfigValidator.SplitList(cfg.Slave.AllowedMasters))
-        {
-            if (IPAddress.TryParse(a, out var ip)) _allowed.Add(ip);
-            // Ignoring a typo could leave the list empty, which would mean "everyone".
-            else { Log.Warn($"AllowedMasters: '{a}' is not an IP address and matches nobody"); _allowed.Add(IPAddress.None); }
-        }
+        _allowed = new AllowedPeers(cfg.Slave.AllowedMasters);
         _injector = new Injector(sink);
         _injector.ReturnRequested += OnReturnRequested;
     }
@@ -72,7 +67,7 @@ internal sealed class SlaveController : IAgentRole
                 listener = TcpListener.Create(_cfg.Port); // IPv4 and IPv6
                 listener.Start();
                 SetError(null);
-                Log.Info($"Slave listening on port {_cfg.Port}" + (_allowed.Count > 0 ? $" (allowed: {string.Join(", ", _allowed)})" : ""));
+                Log.Info($"Slave listening on port {_cfg.Port}" + (_allowed.IsEmpty ? "" : $" (allowed: {_allowed})"));
                 while (true)
                 {
                     var tcp = await listener.AcceptTcpClientAsync(ct);
@@ -128,10 +123,10 @@ internal sealed class SlaveController : IAgentRole
             var remote = ((IPEndPoint)tcp.Client.RemoteEndPoint!).Address;
             if (remote.IsIPv4MappedToIPv6) remote = remote.MapToIPv4();
             ip = remote.ToString();
-            if (_allowed.Count > 0 && !_allowed.Contains(remote)) { Log.Warn($"Rejected connection from {ip} (not in AllowedMasters)"); return; }
             if (!_handshakes.Wait(0)) return; // someone floods us with half-open connections
             try
             {
+                if (!await _allowed.AllowsAsync(remote, ct)) { Log.Warn($"Rejected connection from {ip} (not an allowed master: {_allowed})"); return; }
                 using var hsCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 hsCts.CancelAfter(TimeSpan.FromSeconds(5));
                 ch = await SecureChannel.AcceptAsync(tcp, _cfg.SharedSecret, Environment.MachineName, hsCts.Token);

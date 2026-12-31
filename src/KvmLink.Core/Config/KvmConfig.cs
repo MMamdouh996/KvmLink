@@ -173,7 +173,7 @@ public sealed class MacroEntry
 
 public sealed class SlaveSettings
 {
-    /// <summary>Comma-separated IP addresses allowed to control this PC. Empty = any machine that knows the secret.</summary>
+    /// <summary>Comma-separated host names or IP addresses allowed to control this PC. Empty = any machine that knows the secret.</summary>
     public string AllowedMasters { get; set; } = "";
 }
 

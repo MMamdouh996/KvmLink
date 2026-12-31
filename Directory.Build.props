@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Allows building the Windows-only projects from any OS (CI, Linux). -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <Product>KvmLink</Product>
     <Company>LordMido</Company>
     <Authors>LordMido</Authors>

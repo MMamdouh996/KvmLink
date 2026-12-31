@@ -71,6 +71,32 @@ public class ConfigTests
     [Fact] public void DefaultsWithASecretAreValid() => Assert.Empty(ConfigValidator.Validate(Valid()));
     [Fact] public void PlaceholderSecretIsRefused() => Assert.Single(Errors(new KvmConfig()));
 
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData("192.168.1.10, fe80::1", 0)]
+    [InlineData("MAIN-PC, main_pc, pc.home.lan, 192.168.1.10", 0)]
+    [InlineData("192.168.1.300", 1)]
+    [InlineData("MAIN PC, a/b, OK-PC", 2)]
+    public void AllowedMastersAreNamesOrAddresses(string list, int errors)
+    {
+        var c = Valid();
+        c.Slave.AllowedMasters = list;
+        Assert.Equal(errors, Errors(c).Count);
+    }
+
+    [Theory]
+    [InlineData("", "10.0.0.1", true)]
+    [InlineData("10.0.0.1", "::ffff:10.0.0.1", true)]
+    [InlineData("10.0.0.1", "10.0.0.2", false)]
+    [InlineData("fe80::1", "fe80::1%7", true)]
+    [InlineData("localhost", "127.0.0.1", true)]
+    [InlineData("LOCALHOST", "10.0.0.1", false)]
+    [InlineData("no-such-pc.invalid, localhost", "127.0.0.1", true)]
+    [InlineData("no-such-pc.invalid", "127.0.0.1", false)]
+    [InlineData("not valid!", "127.0.0.1", false)] // a typo must not open the PC for everyone
+    public async Task AllowedPeersMatchNamesAndAddresses(string list, string remote, bool ok) =>
+        Assert.Equal(ok, await new KvmLink.Core.Net.AllowedPeers(list).AllowsAsync(System.Net.IPAddress.Parse(remote), default));
+
     [Fact]
     public void FindsBadSlaveLayouts()
     {

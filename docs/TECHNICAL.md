@@ -24,6 +24,8 @@ How KvmLink is built, configured and secured. For everyday use, see the [README]
 
 The network must be marked *Private* in Windows, otherwise the firewall blocks KvmLink.
 
+Settings and logs are in `C:\ProgramData\KvmLink`; the portable version keeps them in `KvmLink-Data` next to its exe.
+
 To update, run `.\install.ps1` from the new package on every PC; the settings are kept. To remove, run `.\uninstall.ps1` (`-RemoveData` also deletes settings and logs).
 
 The installer copies the files to `C:\Program Files\KvmLink`, creates the `KvmLink` service (automatic, LocalSystem, restarts on failure), adds a firewall rule (Private/Domain), sets the policy `SoftwareSASGeneration=1` so the service may generate Ctrl+Alt+Del, and starts the tray at logon.
@@ -87,9 +89,15 @@ The lock screen, UAC prompts and sending Ctrl+Alt+Del need the service. The clip
 
 **Mouse over UDP.** Each packet carries the total movement since the switch, not a step, so lost or late packets do no harm. Before every click or key, and 50 ms after the mouse stops, the exact position is also sent over TCP. UDP is only used while the slave confirms that packets arrive.
 
+**Host names.** The master looks up a slave's name for every connection attempt and tries all its addresses, IPv4 first. A slave with `AllowedMasters` checks IP addresses first, then looks up the names in the list (at most 2 seconds) and compares them with the caller's address. A name that is not found matches nobody.
+
+**Versions.** PCs work together when their protocol version is the same (`MsgCodec.ProtocolVersion`), whatever the program version is. Raise it when a message changes.
+
 **Who decides?** Only the master. A slave reports the edge through which the cursor left; the master picks the next PC and steps over PCs that are offline.
 
 ## Configuration (`%ProgramData%\KvmLink\config.json`)
+
+The portable version uses `KvmLink-Data\config.json` next to its exe.
 
 The settings window writes this file; the agent reloads it when it changes.
 
@@ -121,7 +129,7 @@ The settings window writes this file; the agent reloads it when it changes.
       { "Name": "Notepad", "Hotkey": "Ctrl+Alt+N", "Target": "Active", "Script": "{Win+R}{Wait 300}notepad{Enter}" }  // Active | All | Master | a slave's name
     ]
   },
-  "Slave": { "AllowedMasters": "" }     // e.g. "192.168.1.10"; empty = anyone with the secret
+  "Slave": { "AllowedMasters": "" }     // host names or IP addresses, separated by commas, e.g. "MAIN-PC, 192.168.1.10"; empty = anyone with the secret
 }
 ```
 
@@ -130,6 +138,7 @@ The settings window writes this file; the agent reloads it when it changes.
 * Every message is encrypted with AES-256-GCM. The keys come from the shared secret (PBKDF2, 600,000 rounds) and a one-time key exchange (ECDH P-256), so recorded traffic stays unreadable even if the secret leaks later.
 * A wrong secret is rejected at the first message. Without a usable secret a slave does not listen at all.
 * Someone who records a connection attempt can try to guess a weak secret offline. Use the generated one.
+* `AllowedMasters` limits which PCs may connect. Host names are looked up for every new connection, so they survive an address change, but a name can be faked on the local network more easily than an address. The shared secret is what protects the PC.
 * The tray pipe only serves programs in the same Windows session; the service pipe only accepts SYSTEM and administrators.
 * **Every user of a PC can read and change `config.json`, including the secret**, because the settings window runs without administrator rights. Do not install KvmLink on a PC shared with people you do not trust.
 

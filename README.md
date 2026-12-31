@@ -33,6 +33,7 @@ One file. No installation. Double-click and go.
 | 🔒 **Lock all PCs** | One hotkey locks every connected PC |
 | ⚡ **Macros** | Type text or press key sequences with a hotkey, on any PC |
 | 🔍 **Finds your PCs** | Searches the network, then you drag each PC to where it stands on your desk |
+| 🏷️ **Works with PC names** | Link PCs by host name, so nothing breaks when the router hands out new IP addresses |
 | 🛡️ **Always encrypted** | AES-256-GCM with a secret that only your PCs know |
 
 ## Quick start
@@ -85,6 +86,15 @@ Macros are stored as plain text and every user of the PC can read them. Do not p
 
 ![Macros, in dark mode](docs/images/macros-dark.png)
 
+## PC names or IP addresses
+
+Use names. KvmLink looks a name up again for every connection, so the link survives a changed IP address.
+
+* **On the main PC:** *Find PCs* fills in names by itself. By hand, type the name under *Slaves* → *Host or IP*. To see a PC's name, run `hostname` in a Command Prompt on it.
+* **On a slave (optional):** *When this PC is a slave* limits which main PCs may connect. Enter names or IP addresses, separated by commas, such as `MAIN-PC, 192.168.1.10`. Leave it empty to accept every PC that knows the secret.
+* **Renamed a PC in Windows?** Change the name in KvmLink too.
+* **Name not found?** Mark the network as *Private* on both PCs and try `ping LAPTOP` with your PC's name. If that does not find it either, use the IP address and reserve it in your router.
+
 ## Portable or installed?
 
 | | Portable | Installed |
@@ -99,6 +109,13 @@ For the installed version, get `KvmLink-Installer.zip` from the [latest release]
 
 With the portable version, Windows blocks control of programs that run as administrator. Right-click the KvmLink icon → *Restart as administrator* on both PCs solves that.
 
+## Updating
+
+* **Portable:** exit KvmLink (right-click its icon), replace the exe with the new one, and start it. Keep the `KvmLink-Data` folder next to it: it holds your settings.
+* **Installed:** run `install.ps1` from the new package as administrator. Your settings are kept.
+
+The [changelog](CHANGELOG.md) lists what is new and which versions work together.
+
 ## If something does not work
 
 Look at *Settings → Status* first, then at the logs (right-click the icon → *Open logs folder*).
@@ -106,8 +123,10 @@ Look at *Settings → Status* first, then at the logs (right-click the icon → 
 | Status shows | Meaning |
 |---|---|
 | PC not reachable | Off, asleep, or its network is not marked Private |
-| Shared secret mismatch / refused the connection | The secrets differ |
-| runs a different KvmLink version | Update both PCs |
+| Shared secret mismatch | The secrets differ |
+| refused the connection | The secrets differ, or the slave only accepts certain masters and this PC is not among them (the slave's log tells which) |
+| No such host is known | The PC name is not found. See [PC names or IP addresses](#pc-names-or-ip-addresses) |
+| runs a different KvmLink version | These two versions do not work together. Update both PCs |
 | Port … is used by another program | Choose another port, the same on all PCs |
 | mouse over TCP | UDP does not get through. Everything still works, slightly less smoothly |
 

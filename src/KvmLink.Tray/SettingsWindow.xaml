@@ -206,7 +206,7 @@
             <!-- ===================== Slave ===================== -->
             <TabItem Header="When this PC is a slave">
                 <StackPanel Margin="12">
-                    <TextBlock TextWrapping="Wrap" Text="Only accept these masters (IP addresses separated by commas; empty = every PC that knows the secret)" />
+                    <TextBlock TextWrapping="Wrap" Text="Only accept these masters (host names or IP addresses, separated by commas; empty = every PC that knows the secret)" />
                     <TextBox Margin="0,3" Text="{Binding Config.Slave.AllowedMasters, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Allowed masters" />
                     <TextBlock Margin="0,12,0,0" Style="{StaticResource Hint}"
                                Text="A slave needs nothing else than the role and the shared secret on the General page. Its position is set on the master." />
