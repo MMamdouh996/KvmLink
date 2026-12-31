@@ -129,6 +129,10 @@ cd KvmLink
 
 You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The [technical guide](docs/TECHNICAL.md) explains the architecture, the protocol, every setting and the security design.
 
+## License
+
+[MIT](LICENSE). You may use, change and share KvmLink, as long as you keep the copyright notice.
+
 ---
 
 <div align="center">
