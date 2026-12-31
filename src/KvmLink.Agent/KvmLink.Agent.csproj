@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- WinExe: no console window when the service launches it. Use "-console" for a debug console. -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>KvmLink.Agent</RootNamespace>
+    <AssemblyName>KvmLink.Agent</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KvmLink.Tests" />
+    <InternalsVisibleTo Include="KvmLink" />
+    <ProjectReference Include="..\KvmLink.Core\KvmLink.Core.csproj" />
+  </ItemGroup>
+</Project>

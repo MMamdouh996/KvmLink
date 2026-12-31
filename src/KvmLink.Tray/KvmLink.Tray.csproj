@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>KvmLink.Tray</RootNamespace>
+    <AssemblyName>KvmLink.Tray</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms only for the NotifyIcon (WPF has no tray icon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Implicit usings would make Application/MessageBox/etc. ambiguous between WPF and WinForms. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KvmLink.Tests" />
+    <InternalsVisibleTo Include="KvmLink" />
+    <ProjectReference Include="..\KvmLink.Core\KvmLink.Core.csproj" />
+  </ItemGroup>
+</Project>
